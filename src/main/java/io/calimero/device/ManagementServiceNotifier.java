@@ -701,6 +701,9 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 			return;
 
 		final byte[] domain = Arrays.copyOfRange(data, SerialNumber.Size, data.length);
+		if (!AccessPolicies.writeDomainAddressSerial(DoASerialNumberWrite, domain.length, sal.isSecurityModeEnabled(), securityCtrl))
+			return;
+
 		boolean disableSecureRouting = false;
 		boolean enableSecureRouting = false;
 		if (lengthDoA == 4) {
@@ -763,6 +766,8 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 			return;
 		final var sno = SerialNumber.from(data);
 		if (!matchesOurSerialNumber(sno))
+			return;
+		if (!AccessPolicies.readDomainAddressSerial(DoASerialNumberRead, lengthDoA, sal.isSecurityModeEnabled(), securityCtrl))
 			return;
 
 		logger.log(TRACE, "{0}→{1} {2} SN {3}", respondTo.getAddress(), device.getAddress(), name, sno);
