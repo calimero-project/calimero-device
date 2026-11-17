@@ -487,8 +487,10 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 			}
 			if (!AccessPolicies.checkRestartAccess(masterReset, code, sal.isSecurityModeEnabled(), securityCtrl))
 				return;
-			logger.log(TRACE, "{0}→{1} {2}: {3}, channel {4}", respondTo.getAddress(), device.getAddress(), name,
-					code == null ? "Basic Restart" : code, channel);
+			final boolean channelAlways0 = code == null || code == EraseCode.ConfirmedRestart
+					|| code == EraseCode.ResetIndividualAddress || code == EraseCode.ResetApplicationProgram;
+			logger.log(TRACE, "{0}→{1} {2}: {3}{4}", respondTo.getAddress(), device.getAddress(), name,
+					code == null ? "basic restart" : code, channelAlways0 ? "" : ", channel " + channel);
 
 			sr = mgmtSvc.restart(masterReset, code, channel);
 			// a basic restart does not have any response,
