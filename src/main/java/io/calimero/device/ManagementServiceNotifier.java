@@ -854,28 +854,22 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 	{
 		if (!verifyLength(data.length, 1, 1, name))
 			return;
-		final int type = data[0] & 0xff;
-		// Descriptor type 0:
-		// mask type (8 bit): Medium Type (4 bit), Firmware Type (4 bit)
-		// firmware version (8 bit): version (4 bit), sub code (4 bit)
-
-		// Descriptor type 1:
-		// | application manufacturer (16 bit) | device type (16 bit) | version (8 bit) |
-		// link mgmt service support (2 bit) | logical tag (LT) base value (6 bit) |
-		// CI 1 (16 bit) | CI 2 (16 bit) | CI 3 (16 bit) | CI 4 (16 bit) |
-
+		final int type = data[0] & 0x3f;
 		logger.log(TRACE, "{0}→{1} {2} type {3}", d.getAddress(), device.getAddress(), name, type);
-		if (type != 0 && type != 2) {
-			logger.log(WARNING, "{0}: unsupported type {1}", name, type);
-			return;
-		}
-		final ServiceResult<DeviceDescriptor> sr = mgmtSvc.readDescriptor(type);
+
+		final ServiceResult<DeviceDescriptor> sr;
+		if (AccessPolicies.checkDeviceDescriptorAccess(sal.isSecurityModeEnabled(), securityCtrl))
+		    sr = mgmtSvc.readDescriptor(type);
+		else
+			sr = type == 0 ? ServiceResult.of(DeviceDescriptor.DD0.Invalid) : ServiceResult.empty();
 		if (ignoreOrSchedule(sr))
 			return;
 
-		final byte[] asdu = sr.result().toByteArray();
+		// empty descriptor means we send error response
+		final boolean empty = (ServiceResult<?>) sr == ServiceResult.empty();
+		final byte[] asdu = empty ? new byte[0] : sr.result().toByteArray();
 		final byte[] apdu = DataUnitBuilder.createAPDU(DEVICE_DESC_RESPONSE, asdu);
-		apdu[1] |= (byte) type;
+		apdu[1] |= (byte) (empty ? 0x3f : type);
 		send(d, apdu, svcPriority, decodeAPCI(DEVICE_DESC_RESPONSE));
 	}
 

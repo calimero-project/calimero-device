@@ -68,7 +68,7 @@ public final class AccessPolicies {
 	//@formatter:off
 	private static final Map<Integer, Integer> serviceLevelAccessPolicies = Map.ofEntries(
 			entry(AuthorizeRequest,                   accessPolicy("2AA/2AA")),
-			entry(DeviceDescriptorRead,               accessPolicy("155/155")),
+			entry(DeviceDescriptorRead,               accessPolicy("3FF/3FF")),
 			entry(DomainAddressRead,                  accessPolicy("155/155")),
 			entry(DomainAddressWrite,                 accessPolicy("2AA/008")),
 			entry(DomainAddressSelectiveRead,         accessPolicy("155/155")),
@@ -136,6 +136,11 @@ public final class AccessPolicies {
 	}
 
 	// data-level access policies
+
+	static boolean checkDeviceDescriptorAccess(final boolean securityMode, final SecurityControl securityCtrl) {
+		final int policy = accessPolicy("3FF/0CC");
+		return (readWrite(policy, securityMode, securityCtrl) & Read) == Read;
+	}
 
 	private static final int defaultPropertyAccessPolicy = accessPolicy("3FF/0CC");
 

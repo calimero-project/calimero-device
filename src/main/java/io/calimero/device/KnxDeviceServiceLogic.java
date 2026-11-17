@@ -933,7 +933,7 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 	{
 		if (type == 0)
 			return ServiceResult.of(DeviceObject.lookup(ios).deviceDescriptor());
-		throw new KnxRuntimeException("cannot provide DD2");
+		return ServiceResult.empty();
 	}
 
 	@Override
