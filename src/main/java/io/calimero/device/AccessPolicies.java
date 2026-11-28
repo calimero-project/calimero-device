@@ -57,6 +57,8 @@ public final class AccessPolicies {
 	private static final int DomainAddressWrite = 0x3E0;
 	private static final int DomainAddressRead = 0x3E1;
 	private static final int DomainAddressSelectiveRead = 0x3E3;
+	private static final int DomainAddressSerialNumberRead = 0b1111101100;
+	private static final int DomainAddressSerialNumberWrite = 0b1111101110;
 	private static final int IndividualAddressRead = 0x0100;
 	private static final int IndividualAddressSerialNumberRead = 0x03DC;
 	private static final int IndividualAddressSerialNumberWrite = 0x03DE;
@@ -161,9 +163,6 @@ public final class AccessPolicies {
 		return (readWrite(policy, securityMode, securityCtrl) & rw) == rw;
 	}
 
-	private static final int DoASerialNumberRead = 0b1111101100;
-	private static final int DoASerialNumberWrite = 0b1111101110;
-
 	static boolean readDomainAddressSerial(final int service, final int domainSize, final boolean securityMode,
 			final SecurityControl securityCtrl) {
 		return (doASerialAccessLevel(service, domainSize, securityMode, securityCtrl) & Read) == Read;
@@ -180,9 +179,9 @@ public final class AccessPolicies {
 	}
 
 	private static int doASerialPolicy(final int service, final int doASize) {
-		if (service != DoASerialNumberRead && service != DoASerialNumberWrite)
+		if (service != DomainAddressSerialNumberRead && service != DomainAddressSerialNumberWrite)
 			throw new KNXIllegalArgumentException("unknown DoA S/N service " + Integer.toHexString(service));
-		final boolean read = service == DoASerialNumberRead;
+		final boolean read = service == DomainAddressSerialNumberRead;
 		return switch (doASize) {
 			case 2 -> read ? accessPolicy("155/155") : accessPolicy("2AA/008");
 			case 4 -> read ? accessPolicy("000/004") : accessPolicy("2AA/008");
