@@ -1,6 +1,12 @@
 {
   "reflection": [
     {
+      "type": "io.calimero.mgmt.TransportLayerImpl",
+      "fields": [
+        { "name": "proxies" }
+      ]
+    },
+    {
       "type": "io.calimero.device.BaseKnxDevice$IOSL"
     },
     {
@@ -12,6 +18,12 @@
           ]
         }
       }
+    },
+    {
+      "type": "io.calimero.device.ProcessServiceNotifier"
+    },
+    {
+      "type": "io.calimero.device.ProcessServiceNotifier$LteListener"
     },
     {
       "type": "io.calimero.device.ManagementServiceNotifier$1"
