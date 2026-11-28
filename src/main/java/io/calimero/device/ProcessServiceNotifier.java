@@ -62,7 +62,7 @@ final class ProcessServiceNotifier implements ProcessListener, AutoCloseable
 	static final int GROUP_WRITE = 0x80;
 
 	private static final int GroupPropRead = 0b1111101000;
-	private static final int GroupPropResponse = 0b1111101001;
+//	private static final int GroupPropResponse = 0b1111101001;
 	static final int GroupPropWrite = 0b1111101010;
 	static final int GroupPropInfo = 0b1111101011;
 
