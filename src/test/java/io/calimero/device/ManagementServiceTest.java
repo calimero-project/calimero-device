@@ -1,6 +1,6 @@
 /*
     Calimero 3 - A library for KNX network access
-    Copyright (c) 2011, 2023 B. Malinowsky
+    Copyright (c) 2011, 2026 B. Malinowsky
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -39,7 +39,6 @@ package io.calimero.device;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.AfterEach;
@@ -50,7 +49,6 @@ import io.calimero.DeviceDescriptor;
 import io.calimero.IndividualAddress;
 import io.calimero.KNXAddress;
 import io.calimero.KNXTimeoutException;
-import io.calimero.KnxRuntimeException;
 import io.calimero.ReturnCode;
 import io.calimero.cemi.CEMILData;
 import io.calimero.datapoint.Datapoint;
@@ -207,7 +205,7 @@ class ManagementServiceTest
 		final ServiceResult<DeviceDescriptor> r = mgmt.readDescriptor(0);
 		assertNotNull(r);
 		assertNotNull(r.result());
-		assertThrows(KnxRuntimeException.class, () -> mgmt.readDescriptor(2));
+		assertEquals(ServiceResult.empty(), mgmt.readDescriptor(2));
 	}
 
 	@Test
