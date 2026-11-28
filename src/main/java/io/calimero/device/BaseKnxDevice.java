@@ -1159,8 +1159,8 @@ public class BaseKnxDevice implements KnxDevice, AutoCloseable
 
 		final int pidFeaturesSupported = 89;
 		final var featureBits = new byte[10];
-		featureBits[9] = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6);
-		featureBits[8] = (1 << 0) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6);
+		featureBits[0] = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6);
+		featureBits[1] = (1 << 0) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 6);
 		deviceObject.set(pidFeaturesSupported, featureBits);
 
 		// cEMI server object settings
