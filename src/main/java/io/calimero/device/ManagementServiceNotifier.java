@@ -494,9 +494,7 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 					code == null ? "basic restart" : code, channelAlways0 ? "" : ", channel " + channel);
 
 			sr = mgmtSvc.restart(masterReset, code, channel);
-			// a basic restart does not have any response,
-			// a master reset returns an error code and process time
-			if (!masterReset || ignoreOrSchedule(sr))
+			if (ignoreOrSchedule(sr))
 				return;
 			errorCode = ErrorCode.NoError;
 		}
@@ -504,13 +502,17 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 			logger.log(WARNING, "{0}→{1} {2}: {3}", respondTo.getAddress(), device.getAddress(), name, e.getMessage());
 		}
 
-		final byte[] asdu = new byte[4];
-		asdu[0] = (1 << 5) | 1; // set response bit and master reset bit
-		asdu[1] = (byte) errorCode.ordinal();
-		asdu[2] = 0;
-		asdu[3] = (byte) sr.result().toSeconds();
-		final byte[] apdu = DataUnitBuilder.createLengthOptimizedAPDU(RESTART, asdu);
-		send(respondTo, apdu, sr.getPriority(), name);
+		// a basic restart does not have any response,
+		// a master reset returns an error code and process time
+		if (masterReset) {
+			final byte[] asdu = new byte[4];
+			asdu[0] = (1 << 5) | 1; // set response bit and master reset bit
+			asdu[1] = (byte) errorCode.ordinal();
+			asdu[2] = 0;
+			asdu[3] = (byte) sr.result().toSeconds();
+			final byte[] apdu = DataUnitBuilder.createLengthOptimizedAPDU(RESTART, asdu);
+			send(respondTo, apdu, sr.getPriority(), name);
+		}
 
 		// on error, we only send response but don't execute restart
 		if (errorCode != ErrorCode.NoError)
