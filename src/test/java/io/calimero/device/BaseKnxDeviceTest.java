@@ -1,6 +1,6 @@
 /*
     Calimero 3 - A library for KNX network access
-    Copyright (c) 2011, 2025 B. Malinowsky
+    Copyright (c) 2011, 2026 B. Malinowsky
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -262,7 +262,7 @@ class BaseKnxDeviceTest
 		}
 
 		@Override
-		public boolean isVerifyModeEnabled()
+		public boolean isVerifyModeEnabled(final IndividualAddress remote)
 		{
 			return false;
 		}

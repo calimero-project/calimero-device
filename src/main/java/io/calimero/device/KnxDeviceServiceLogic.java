@@ -55,8 +55,10 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.calimero.DataUnitBuilder;
 import io.calimero.DeviceDescriptor;
@@ -135,7 +137,7 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 	private final Instant startTime = Instant.now();
 	private boolean ignoreReadSNByPowerReset;
 
-	private volatile boolean verifyMode;
+	private final Set<IndividualAddress> verifyMode = ConcurrentHashMap.newKeySet();
 
 
 	public KnxDeviceServiceLogic() {}
@@ -283,6 +285,11 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 		}
 		int elems = startIndex == 0 && elements > 1 ? 1 : elements;
 		final byte[] res = ios.getProperty(objectIndex, propertyId, startIndex, elems);
+		if (objectIndex == 0 && propertyId == PID.DEVICE_CONTROL && startIndex == 1)
+			if (verifyMode.contains(remote.getAddress()))
+				res[0] |= 0x04;
+			else
+				res[0] &= ~0x04;
 		return ServiceResult.of(res);
 	}
 
@@ -375,8 +382,11 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 		if (objectIndex == 0 && propertyId == PID.PROGMODE)
 			setProgrammingMode((data[0] & 0x01) == 0x01);
 		// verify mode control is used by mask 0020h, 0021h, 0701h, 0705h System B, System 300, mask 091Ah
-		if (objectIndex == 0 && propertyId == PID.DEVICE_CONTROL)
-			verifyMode = (data[0] & 0x04) != 0;
+		if (objectIndex == 0 && propertyId == PID.DEVICE_CONTROL && startIndex == 1)
+			if ((data[0] & 0x04) != 0)
+				verifyMode.add(remote.getAddress());
+			else
+				verifyMode.remove(remote.getAddress());
 
 		return ServiceResult.empty();
 	}
@@ -998,9 +1008,9 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 	}
 
 	@Override
-	public boolean isVerifyModeEnabled()
+	public boolean isVerifyModeEnabled(final IndividualAddress remote)
 	{
-		return verifyMode;
+		return verifyMode.contains(remote);
 	}
 
 	protected void sendLteHee(final int service, final LteHeeTag tag, final int iot, final int oi, final int pid) {
@@ -1296,6 +1306,7 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 	}
 
 	void destinationDisconnected(final Destination remote) {
+		verifyMode.remove(remote.getAddress());
 		final Integer level = accessLevels.remove(remote);
 		if (level != null)
 			logger.log(INFO, "endpoint {0} disconnected, reset access level {1} to {2}", remote.getAddress(), level,

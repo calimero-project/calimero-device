@@ -283,13 +283,13 @@ public interface ManagementService
 	ServiceResult<byte[]> management(int svcType, byte[] asdu, KNXAddress dst, Destination respondTo, TransportLayer tl);
 
 	/**
-	 * Returns whether verify mode is enabled on this endpoint for certain management services
-	 * requested by clients.
+	 * Returns whether verify mode is enabled on this management server for certain management services
+	 * requested by the {@code remote} management client.
 	 * <p>
 	 * Verifying mode is used by services concerned with writing memory data, and specifies how the
 	 * KNX device will respond to the service.
 	 *
 	 * @return <code>true</code> if verify mode is enabled, <code>false</code> otherwise
 	 */
-	boolean isVerifyModeEnabled();
+	boolean isVerifyModeEnabled(IndividualAddress remote);
 }

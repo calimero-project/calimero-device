@@ -944,8 +944,10 @@ public class BaseKnxDevice implements KnxDevice, AutoCloseable
 	}
 
 	private void initIos(final DD0 dd) {
-		if (loadIosFromResource())
+		if (loadIosFromResource()) {
+			resetDeviceControl();
 			return;
+		}
 
 		// initialization continues here only if no resource was loaded
 
@@ -1101,8 +1103,7 @@ public class BaseKnxDevice implements KnxDevice, AutoCloseable
 		final byte[] sno = new byte[6];
 		deviceObject.set(PID.SERIAL_NUMBER, sno);
 
-		final int verifyModeOn = 0; // 0x04 if on
-		deviceObject.set(PID.DEVICE_CONTROL, (byte) verifyModeOn);
+		resetDeviceControl();
 
 		// device status is not in programming mode
 		deviceObject.set(PID.PROGMODE, (byte) 0);
@@ -1183,6 +1184,11 @@ public class BaseKnxDevice implements KnxDevice, AutoCloseable
 		// Application ID
 		final byte[] applicationVersion = new byte[5]; // PDT Generic 5 bytes
 		ios.setProperty(APPLICATIONPROGRAM_OBJECT, objectInstance, PID.PROGRAM_VERSION, 1, 1, applicationVersion);
+	}
+
+	// device shall set the value of the device control property to 0 on start-up
+	private void resetDeviceControl() {
+		DeviceObject.lookup(ios).set(PID.DEVICE_CONTROL, (byte) 0);
 	}
 
 	private Optional<KNXnetIPRouting> connectionOfLink() throws ReflectiveOperationException {

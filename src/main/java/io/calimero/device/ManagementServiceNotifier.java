@@ -1088,7 +1088,7 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 				bytes = 0;
 
 			// only respond if verify mode is active
-			final boolean verifyByServer = mgmtSvc.isVerifyModeEnabled();
+			final boolean verifyByServer = mgmtSvc.isVerifyModeEnabled(d.getAddress());
 			if (verifyByServer) {
 				final byte[] written = memory;
 				final byte[] asdu = new byte[3 + bytes];
