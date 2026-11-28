@@ -482,83 +482,87 @@ public abstract class KnxDeviceServiceLogic implements ProcessCommunicationServi
 		final var dataVoidResult = ServiceResult.of(ReturnCode.DataVoid, (byte) serviceId);
 		final var invalidCommandResult = ServiceResult.of(ReturnCode.InvalidCommand, (byte) serviceId);
 
-		if (serviceId == setLocalGOValue) {
-//			final int groupObjectNumber = (command[2] & 0xff) << 8 | (command[3] & 0xff);
-//			final var data = Arrays.copyOfRange(command, 4, command.length);
-			// NYI set value, return E_GD_GO_STATUS_VALUE
-			return invalidCommandResult;
-		}
-		else if (serviceId == sendGroupValueWrite) {
-			final int flags = command[2] & 0xff;
-			if ((flags & 0x7f) > 3)
-				return dataVoidResult;
-
-			final var data = Arrays.copyOfRange(command, 5, command.length);
-			if (data.length == 0)
-				return dataVoidResult;
-
-			final boolean compactApdu = data.length == 1 && (data[0] & 0xff) < 64 && (flags & 0x80) == 0;
-			final boolean auth = (flags & 0x01) != 0;
-			final boolean conf = (flags & 0x02) != 0;
-
-			final var ga = new GroupAddress(Arrays.copyOfRange(command, 3, 5));
-			final var datapoint = datapoints.get(ga);
-			if (datapoint == null)
-				return dataVoidResult;
-
-			final var secCtrl = SecurityControl.of(conf ? DataSecurity.AuthConf : auth ? DataSecurity.Auth : DataSecurity.None, false);
-			logger.log(DEBUG, "send group value write to {0} ({1})", ga, secCtrl);
-			try {
-				final var translator = TranslatorTypes.createTranslator(datapoint.dptId(), data);
-				updateDatapointValue(datapoint, translator);
-				sendGroupValue(ga, ProcessServiceNotifier.GROUP_WRITE, compactApdu, data, datapoint.getPriority());
+		switch (serviceId) {
+			case setLocalGOValue -> {
+//				final int groupObjectNumber = (command[2] & 0xff) << 8 | (command[3] & 0xff);
+//				final var data = Arrays.copyOfRange(command, 4, command.length);
+				// NYI set value, return E_GD_GO_STATUS_VALUE
+				return invalidCommandResult;
 			}
-			catch (final KNXException e) {
-				logger.log(WARNING, "GO diagnostics sending group value write to " + ga, e);
-			}
-			catch (final InterruptedException e) {
-				Thread.currentThread().interrupt();
-			}
+			case sendGroupValueWrite -> {
+				final int flags = command[2] & 0xff;
+				if ((flags & 0x7f) > 3)
+					return dataVoidResult;
 
-			return new ServiceResult<>((byte) serviceId);
-		}
-		else if (serviceId == sendLocalGOValueOnBus) {
-//			final int groupObjectNumber = (command[2] & 0xff) << 8 | (command[3] & 0xff);
-			// NYI send local group value, return E_GD_GO_STATUS_VALUE
-			return invalidCommandResult;
-		}
-		else if (serviceId == sendGroupValueRead) {
-			final int flags = command[2] & 0xff;
-			if (flags > 3)
-				return dataVoidResult;
+				final var data = Arrays.copyOfRange(command, 5, command.length);
+				if (data.length == 0)
+					return dataVoidResult;
 
-			final boolean auth = (flags & 0x01) != 0;
-			final boolean conf = (flags & 0x02) != 0;
-			final var ga = new GroupAddress(Arrays.copyOfRange(command, 3, 5));
+				final boolean compactApdu = data.length == 1 && (data[0] & 0xff) < 64 && (flags & 0x80) == 0;
+				final boolean auth = (flags & 0x01) != 0;
+				final boolean conf = (flags & 0x02) != 0;
 
+				final var ga = new GroupAddress(Arrays.copyOfRange(command, 3, 5));
+				final var datapoint = datapoints.get(ga);
+				if (datapoint == null)
+					return dataVoidResult;
 
-			final var datapoint = datapoints.get(ga);
-			if (datapoint == null)
-				return dataVoidResult;
-
-			final var secCtrl = SecurityControl.of(conf ? DataSecurity.AuthConf : auth ? DataSecurity.Auth : DataSecurity.None, false);
-			logger.log(INFO, "send group value read to {0} ({1})", ga, secCtrl);
-			try {
-				sendGroupValue(ga, ProcessServiceNotifier.GROUP_READ, true, new byte[0], datapoint.getPriority());
-				final var translator = requestDatapointValue(datapoint);
-				if (translator != null) {
-					final boolean compactApdu = translator.getTypeSize() == 0;
-					sendGroupValue(ga, ProcessServiceNotifier.GROUP_RESPONSE, compactApdu, translator.getData(),
-							datapoint.getPriority());
+				final var secCtrl = SecurityControl.of(conf ? DataSecurity.AuthConf
+						: auth ? DataSecurity.Auth : DataSecurity.None, false);
+				logger.log(DEBUG, "send group value write to {0} ({1})", ga, secCtrl);
+				try {
+					final var translator = TranslatorTypes.createTranslator(datapoint.dptId(), data);
+					updateDatapointValue(datapoint, translator);
+					sendGroupValue(ga, ProcessServiceNotifier.GROUP_WRITE, compactApdu, data, datapoint.getPriority());
 				}
+				catch (final KNXException e) {
+					logger.log(WARNING, "GO diagnostics sending group value write to " + ga, e);
+				}
+				catch (final InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+
+				return new ServiceResult<>((byte) serviceId);
 			}
-			catch (final KNXException e) {
-				logger.log(WARNING, "GO diagnostics sending group value read to " + ga, e);
+			case sendLocalGOValueOnBus -> {
+//				final int groupObjectNumber = (command[2] & 0xff) << 8 | (command[3] & 0xff);
+				// NYI send local group value, return E_GD_GO_STATUS_VALUE
+				return invalidCommandResult;
 			}
-			catch (final InterruptedException e) {
-				Thread.currentThread().interrupt();
+			case sendGroupValueRead -> {
+				final int flags = command[2] & 0xff;
+				if (flags > 3)
+					return dataVoidResult;
+
+				final boolean auth = (flags & 0x01) != 0;
+				final boolean conf = (flags & 0x02) != 0;
+				final var ga = new GroupAddress(Arrays.copyOfRange(command, 3, 5));
+
+
+				final var datapoint = datapoints.get(ga);
+				if (datapoint == null)
+					return dataVoidResult;
+
+				final var secCtrl = SecurityControl.of(conf ? DataSecurity.AuthConf :
+								auth ? DataSecurity.Auth : DataSecurity.None, false);
+				logger.log(INFO, "send group value read to {0} ({1})", ga, secCtrl);
+				try {
+					sendGroupValue(ga, ProcessServiceNotifier.GROUP_READ, true, new byte[0], datapoint.getPriority());
+					final var translator = requestDatapointValue(datapoint);
+					if (translator != null) {
+						final boolean compactApdu = translator.getTypeSize() == 0;
+						sendGroupValue(ga, ProcessServiceNotifier.GROUP_RESPONSE, compactApdu, translator.getData(),
+								datapoint.getPriority());
+					}
+				}
+				catch (final KNXException e) {
+					logger.log(WARNING, "GO diagnostics sending group value read to " + ga, e);
+				}
+				catch (final InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+				return new ServiceResult<>((byte) serviceId);
 			}
-			return new ServiceResult<>((byte) serviceId);
 		}
 		return invalidCommandResult;
 	}
