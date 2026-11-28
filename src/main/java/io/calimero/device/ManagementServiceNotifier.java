@@ -51,6 +51,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Optional;
 
 import io.calimero.CloseEvent;
 import io.calimero.DataUnitBuilder;
@@ -519,7 +520,7 @@ class ManagementServiceNotifier implements TransportListener, AutoCloseable
 		final var destinations = transportLayerProxies().values().stream().map(p -> p.getDestination()).toList();
 		destinations.forEach(Destination::destroy);
 
-		device.executeRestart(code);
+		device.executeRestart(new BaseKnxDevice.RestartInfo(respondTo.getAddress(), Optional.ofNullable(code)));
 	}
 
 	// p2p connection-oriented mode

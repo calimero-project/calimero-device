@@ -601,10 +601,16 @@ public class BaseKnxDevice implements KnxDevice, AutoCloseable
 		}
 	}
 
-	// master reset restart
-	protected void executeRestart(final EraseCode eraseCode) {
+	protected record RestartInfo(IndividualAddress requester, Optional<EraseCode> eraseCode) {
+		@Override
+		public String toString() {
+			return requester + ": " + eraseCode.map(ec -> "master reset using " + ec).orElse("basic restart");
+		}
+	}
+
+	protected void executeRestart(final RestartInfo info) {
 		try (var closeThis = this) {
-			resetResources(eraseCode);
+			info.eraseCode().ifPresent(this::resetResources);
 		}
 	}
 
